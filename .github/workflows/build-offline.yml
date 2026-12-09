@@ -1,0 +1,26 @@
+name: Local run
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  local-test-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Run local smoke tests
+        run: |
+          make dynamodb-offline > /tmp/dynamodb.log 2>&1 &
+          timeout 120 bash -c 'until make dynamodb-list-tables > /dev/null 2>&1; do sleep 2; done'
+          make app-offline > /tmp/app.log 2>&1 &
+          timeout 180 bash -c 'until make get-sensors > /dev/null 2>&1; do sleep 2; done'
+          make test
+      - name: Show service logs
+        if: always()
+        run: cat /tmp/dynamodb.log /tmp/app.log 2>/dev/null || true
