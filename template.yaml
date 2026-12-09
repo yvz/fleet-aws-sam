@@ -91,4 +91,4 @@ Resources:
 Outputs:
   FleetApiEndpoint:
     Description: Fleet REST endpoint
-    Value: !Sub https://${FleetApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/dev/
+    Value: !Sub https://${FleetApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/dev
