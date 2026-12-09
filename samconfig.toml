@@ -1,0 +1,15 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "en1-yakoyu-fleet"
+resolve_s3 = true
+s3_prefix = "en1-yakoyu-fleet"
+region = "eu-north-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+disable_rollback = true
+image_repositories = []
+tags = "DeploymentName=en1-yakoyu-fleet Name=en1-yakoyu-fleet-app Contact=yvzmail@gmail.com"
+
+[default.global.parameters]
+region = "eu-north-1"

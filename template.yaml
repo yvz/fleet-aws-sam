@@ -1,0 +1,94 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Fleet sensor and event API
+
+Resources:
+  FleetApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: dev
+      OpenApiVersion: '3.0.1'
+
+  SensorsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: sensors
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  EventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: events
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  FleetApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: app.flask_app.handler
+      Runtime: python3.12
+      Timeout: 30
+      MemorySize: 256
+      Environment:
+        Variables:
+          SENSORS_TABLE: !Ref SensorsTable
+          EVENTS_TABLE: !Ref EventsTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SensorsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EventsTable
+      Events:
+        CreateSensor:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FleetApi
+            Path: /sensors
+            Method: post
+        ListSensors:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FleetApi
+            Path: /sensors
+            Method: get
+        GetSensor:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FleetApi
+            Path: /sensors/{id}
+            Method: get
+        ListSensorEvents:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FleetApi
+            Path: /sensors/{id}/events
+            Method: get
+        CreateEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FleetApi
+            Path: /events
+            Method: post
+        ListEvents:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FleetApi
+            Path: /events
+            Method: get
+
+Outputs:
+  FleetApiEndpoint:
+    Description: Fleet REST endpoint
+    Value: !Sub https://${FleetApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/dev/

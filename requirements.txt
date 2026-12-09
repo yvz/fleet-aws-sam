@@ -1,0 +1,6 @@
+Flask>=3.0,<3.2
+serverless-wsgi>=3.0,<4
+boto3>=1.28,<2
+jsonschema[format]>=4.18,<5
+pytest>=7,<9
+requests>=2.31,<3
