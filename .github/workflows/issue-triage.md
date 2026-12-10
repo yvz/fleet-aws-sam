@@ -20,6 +20,9 @@ permissions:
   issues: read
 
 safe-outputs:
+  call-workflow:
+    workflows: [repo-assist]
+    max: 1
   add-labels:
     allowed:
       - bug
@@ -130,3 +133,14 @@ Post one concise comment for maintainers:
 
 For an incomplete issue, replace the table with concise clarifying questions.
 Keep the report factual, respectful, and easy to scan.
+
+## 6. Start implementation
+
+After submitting the triage report, call `repo-assist` only when this issue is
+an open bug or feature and coding-agent suitability is **Suitable**. Pass
+`issue_number` equal to the issue just triaged and `issue_kind` equal to `bug`
+or `feature`. Call it at most once; never pass a different issue.
+
+Do not call it for tasks, questions, spam, invalid issues, missing information,
+blocked work, or work requiring maintainer judgment. Do not call it if the issue
+discussion already identifies an open implementation PR.
