@@ -1,10 +1,16 @@
 ---
 description: |
   Triages new and reopened issues by assessing completeness, setting issue type
-  and priority labels, finding duplicates, and posting a concise maintainer-facing
+  and priority labels, and posting a concise maintainer-facing
   report with actionable next steps.
 
 on:
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Issue number to triage
+        required: true
+        type: number
   issues:
     types: [opened, reopened]
   reaction: eyes
@@ -23,7 +29,6 @@ safe-outputs:
       - priority/p0
       - priority/p1
       - priority/p2
-      - duplicate
       - invalid
       - spam
     max: 4
@@ -41,18 +46,14 @@ source-sha: "139fa09ef17cde4135e696ff8e7af09bc5ddfa6e"
 
 # Issue Triage Assistant
 
-Analyze issue #${{ github.event.issue.number }} and help maintainers understand
-and route it quickly. Base every conclusion on the issue, its discussion, and
-repository context. Do not invent missing details.
+Analyze issue #${{ github.event.issue.number || inputs.issue_number }} and help
+maintainers understand and route it quickly. Base every conclusion on the issue
+and its discussion. Do not invent missing details.
 
 ## 1. Gather context
 
 1. Read the issue and its comments.
 2. Inspect the repository's available labels and issue types.
-3. Search open and recent closed issues for the same symptoms, request, error
-   messages, affected component, or expected behavior.
-4. Consult relevant repository documentation when it clarifies expected behavior
-   or contribution requirements.
 
 ## 2. Assess completeness
 
@@ -83,8 +84,8 @@ choice.
 ### Labels
 
 Choose only labels that already exist and are directly supported by the issue.
-Apply at most one type label and one priority label, plus `needs-info` or
-`duplicate` when appropriate.
+Apply at most one type label and one priority label, plus `needs-info` when
+appropriate.
 
 Use priority labels consistently:
 
@@ -95,19 +96,7 @@ Use priority labels consistently:
 Labels can trigger other automation. Prefer leaving a label unset over applying
 one speculatively.
 
-## 4. Find duplicates and related issues
-
-Distinguish between:
-
-- **Duplicate**: high confidence that another issue describes the same problem
-  or request. Apply `duplicate` and cite the issue number.
-- **Related**: shared component or context, but a distinct problem or request.
-  Mention it without applying `duplicate`.
-
-Include no more than three useful matches. Never mark an issue duplicate based
-only on similar words in the title.
-
-## 5. Assess next steps
+## 4. Assess next steps
 
 Classify coding-agent suitability:
 
@@ -120,7 +109,7 @@ Classify coding-agent suitability:
 Suggest a focused next step when the evidence supports one. Do not turn triage
 into a speculative implementation plan.
 
-## 6. Report
+## 5. Report
 
 Post one concise comment for maintainers:
 
@@ -135,13 +124,9 @@ Post one concise comment for maintainers:
 | Priority | [priority or unset] | [brief evidence] |
 | Coding agent | [suitability] | [brief evidence] |
 
-### Similar issues
-- #[number] — [duplicate or related, with a brief reason]
-
 ### Next step
 [One focused action or the specific information still needed.]
 ```
 
-Omit “Similar issues” when there are no useful matches. For an incomplete issue,
-replace the table with concise clarifying questions. Keep the report factual,
-respectful, and easy to scan.
+For an incomplete issue, replace the table with concise clarifying questions.
+Keep the report factual, respectful, and easy to scan.
