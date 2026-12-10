@@ -1,3 +1,13 @@
+## Components
+
+```mermaid
+flowchart LR
+    Client -->|HTTP| API[API Gateway]
+    API --> App[Lambda / Flask API]
+    App --> Sensors[(DynamoDB: sensors)]
+    App --> Events[(DynamoDB: events)]
+```
+
 ## Setup
 
 - Install Docker
