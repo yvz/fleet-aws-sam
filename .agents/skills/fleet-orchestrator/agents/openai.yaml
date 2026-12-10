@@ -1,0 +1,4 @@
+interface:
+  display_name: "fleet-orchestrator"
+  short_description: "Run the fleet-orchestrator agent"
+  default_prompt: "Use $fleet-orchestrator to implement this GitHub issue."

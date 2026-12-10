@@ -1,0 +1,10 @@
+default_permissions = "fleet"
+
+[permissions.fleet]
+extends = ":workspace"
+
+[permissions.fleet.filesystem]
+"/Users/yvz/_Projects/fleet-aws-sam/.git" = "write"
+
+[permissions.fleet.network]
+enabled = true
